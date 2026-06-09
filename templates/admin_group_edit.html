@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Редагування групи{% endblock %}
+{% block header_title %}Редагування групи{% endblock %}
+
+{% block content %}
+<div class="container bg-body p-4 rounded shadow-sm" style="max-width: 500px;">
+    <form action="/admin/groups/edit/{{ group.id }}" method="post">
+        <label class="form-label">Назва групи</label>
+        <input type="text" name="name" class="form-control mb-3" value="{{ group.name }}" required>
+
+        <label class="form-label">Назва курсу</label>
+        <input type="text" name="course_name" class="form-control mb-3" value="{{ group.course_name }}" required>
+
+        <label class="form-label">Тип</label>
+        <select name="type" class="form-select mb-3" required>
+            <option value="Інтенсив" {% if group.type == 'Інтенсив' %}selected{% endif %}>Інтенсив</option>
+            <option value="Майстер клас" {% if group.type == 'Майстер клас' %}selected{% endif %}>Майстер клас</option>
+        </select>
+
+        <label class="form-label">Статус</label>
+        <select name="status" class="form-select mb-3" required>
+            <option value="Активна" {% if group.status == 'Активна' %}selected{% endif %}>Активна</option>
+            <option value="Набір" {% if group.status == 'Набір' %}selected{% endif %}>Набір</option>
+            <option value="Офлайн" {% if group.status == 'Офлайн' %}selected{% endif %}>Офлайн</option>
+        </select>
+
+        <label class="form-label">Формат</label>
+        <select name="format" class="form-select mb-3" required>
+            <option value="Офлайн" {% if group.format == 'Офлайн' %}selected{% endif %}>Офлайн</option>
+            <option value="Онлайн" {% if group.format == 'Онлайн' %}selected{% endif %}>Онлайн</option>
+        </select>
+
+        <label class="form-label">Мова</label>
+        <select name="language" class="form-select mb-3" required>
+            <option value="Українська" {% if group.language == 'Українська' %}selected{% endif %}>Українська</option>
+            <option value="Англійська" {% if group.language == 'Англійська' %}selected{% endif %}>Англійська</option>
+        </select>
+
+        <label class="form-label">Дата та час початку</label>
+        <input type="datetime-local" name="started_at" class="form-control mb-3" value="{{ group.started_at.strftime('%Y-%m-%dT%H:%M') if group.started_at else '' }}" required>
+
+        <label class="form-label">Викладач</label>
+        <select name="teacher_id" class="form-select mb-3">
+            <option value="">-- Не призначено --</option>
+            {% for teacher in teachers %}
+            <option value="{{ teacher.id }}" {% if group.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.first_name }} {{ teacher.last_name }}</option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">Тьютор</label>
+        <select name="tutor_id" class="form-select mb-3">
+            <option value="">-- Не призначено --</option>
+            {% for tutor in tutors %}
+            <option value="{{ tutor.id }}" {% if group.tutor_id == tutor.id %}selected{% endif %}>{{ tutor.first_name }} {{ tutor.last_name }}</option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">Менеджер</label>
+        <select name="manager_id" class="form-select mb-4">
+            <option value="">-- Не призначено --</option>
+            {% for manager in managers %}
+            <option value="{{ manager.id }}" {% if group.manager_id == manager.id %}selected{% endif %}>{{ manager.first_name }} {{ manager.last_name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary w-100 mb-2">Зберегти зміни</button>
+        <a href="/admin/groups" class="btn btn-outline-secondary w-100">Скасувати</a>
+    </form>
+</div>
+{% endblock %}

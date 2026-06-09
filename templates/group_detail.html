@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Картка групи{% endblock %}
+{% block header_title %}Картка групи: {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="bg-body p-4 rounded shadow-sm mb-4">
+    <div class="d-flex gap-2 mb-2">
+        <span class="badge badge-custom bg-warning text-dark">{{ group.type }}</span>
+        <span class="badge badge-custom bg-success">{{ group.status }}</span>
+        <span class="badge badge-custom text-dark bg-format">{{ group.format }}</span>
+        <span class="badge badge-custom bg-lang">{{ group.language }}</span>
+    </div>
+    <p class="text-muted mb-1 small">Програмування</p>
+    <h3 class="fw-bold mb-1">{{ group.name }}</h3>
+    <h6 class="text-secondary mb-4">{{ group.course_name }}</h6>
+</div>
+
+<div class="bg-body rounded shadow-sm">
+    <ul class="nav nav-tabs pt-3 px-4" id="groupTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="students-tab" data-bs-toggle="tab" data-bs-target="#students" type="button" role="tab">Учні</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab">Розклад</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="progress-tab" data-bs-toggle="tab" data-bs-target="#progress" type="button" role="tab">Успіхи</button>
+        </li>
+    </ul>
+
+    <div class="tab-content p-0" id="groupTabsContent">
+
+        <div class="tab-pane fade show active" id="students" role="tabpanel">
+            <div class="row text-muted small fw-bold p-3 border-bottom m-0">
+                <div class="col-4">Учні</div>
+                <div class="col-4">Відвідування уроків</div>
+                <div class="col-2">Баланс</div>
+                <div class="col-2">Статус</div>
+            </div>
+
+            <div class="accordion accordion-flush" id="studentsAccordion">
+                {% for student in students_detailed %}
+                {% set row_bg = 'bg-success-subtle' if student.status == 'Активний' else 'bg-danger-subtle' %}
+
+                <div class="accordion-item student-row border-bottom">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-3 {{ row_bg }} shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#student{{ student.user.id }}">
+                            <div class="row w-100 align-items-center m-0">
+                                <div class="col-4 d-flex align-items-center gap-3">
+                                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center" style="width:40px; height:40px;">
+                                        {{ student.user.first_name[0] }}
+                                    </div>
+                                    <div>
+                                        <strong class="d-block text-body">{{ student.user.first_name }} {{ student.user.last_name }}</strong>
+                                        <small class="text-muted">{{ student.user.phone_number }}</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-4">
+                                    <div class="d-flex flex-wrap gap-1" style="max-width: 200px;">
+                                        {% for att in student.attendance %}
+                                            <div class="dropdown d-inline-block">
+                                                <span class="attendance-box {{ att.color }}" data-bs-toggle="dropdown" role="button" title="{{ att.date_str }} - {{ att.title }}"></span>
+                                                <ul class="dropdown-menu shadow-sm" style="min-width: 220px;">
+                                                    <li><h6 class="dropdown-header text-wrap">{{ att.title }}<br><small>{{ att.date_str }}</small></h6></li>
+                                                    <li><a class="dropdown-item d-flex align-items-center gap-2 py-2" href="#"><span class="attendance-box att-green m-0"></span> Присутній</a></li>
+                                                    <li><a class="dropdown-item d-flex align-items-center gap-2 py-2" href="#"><span class="attendance-box att-red m-0"></span> Відсутній</a></li>
+                                                    <li><a class="dropdown-item d-flex align-items-center gap-2 py-2" href="#"><span class="attendance-box att-gray m-0"></span> Не відмічено</a></li>
+                                                </ul>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="col-2 text-muted">0 уроків</div>
+                                <div class="col-2">
+                                    <span class="badge {{ 'bg-success' if student.status == 'Активний' else 'bg-danger' }}">{{ student.status }}</span>
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="student{{ student.user.id }}" class="accordion-collapse collapse" data-bs-parent="#studentsAccordion">
+                        <div class="accordion-body bg-body border-top p-4">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {% for module in student.modules %}
+                                        {% if module.progress > 0 or module.lessons[0].status == 'Відкритий' %}
+                                        <h5 class="fw-bold mb-3 mt-4 text-primary">{{ module.name }}</h5>
+                                        {% for lesson in module.lessons %}
+                                            {% if lesson.status == 'Відкритий' %}
+                                            <div class="mb-3">
+                                                <h6 class="fw-bold mb-2 text-secondary small">{{ lesson.global_id }}. {{ lesson.title }}</h6>
+                                                <div class="d-flex gap-2">
+                                                    {% for task in lesson.tasks %}
+                                                        <div class="bg-{{ task.color }} {% if task.color != 'warning' and task.color != 'light' %}text-white{% else %}text-dark{% endif %} rounded d-flex justify-content-center align-items-center fw-bold shadow-sm" style="width:28px; height:28px; font-size: 0.85rem;">{{ task.num }}</div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="schedule" role="tabpanel">
+            <div class="accordion accordion-flush" id="scheduleAccordion">
+                {% for module in schedule_modules %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button py-3 fw-bold bg-body-secondary {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#module{{ loop.index }}">
+                            {{ module.name }}
+                        </button>
+                    </h2>
+                    <div id="module{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#scheduleAccordion">
+                        <div class="accordion-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle border-bottom">
+                                    <thead class="table-light text-muted small">
+                                        <tr>
+                                            <th class="ps-4">#</th>
+                                            <th>Урок</th>
+                                            <th>Час та дата</th>
+                                            <th>Статус</th>
+                                            <th>Викладач</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for lesson in module.lessons %}
+                                        <tr>
+                                            <td class="ps-4">{{ lesson.global_id }}</td>
+                                            <td class="fw-medium">{{ lesson.title }}</td>
+                                            <td>
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle me-2">{{ lesson.weekday }}</span>
+                                                <span class="text-muted border rounded px-2 py-1 bg-body text-sm">{{ lesson.date_str }}</span>
+                                            </td>
+                                            <td>
+                                                {% if lesson.status == "Відкритий" %}
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">Відкритий</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">Заплановано</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-muted text-sm">
+                                                {% if group.teacher %}
+                                                    {{ group.teacher.first_name }} {{ group.teacher.last_name }}
+                                                {% else %}
+                                                    Не призначено
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="progress" role="tabpanel">
+            <div class="row text-muted small fw-bold p-3 border-bottom m-0 bg-body-secondary">
+                <div class="col-4">Учні</div>
+                <div class="col-8">Загальний прогрес по модулях</div>
+            </div>
+            <div class="accordion accordion-flush" id="progressAccordion">
+                {% for student in students_detailed %}
+                <div class="accordion-item border-bottom">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-3 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#prog{{ student.user.id }}">
+                            <div class="row w-100 align-items-center m-0">
+                                <div class="col-4">
+                                    <strong class="d-block text-body">{{ student.user.first_name }} {{ student.user.last_name }}</strong>
+                                </div>
+                                <div class="col-8 d-flex align-items-center gap-3">
+                                    <div class="progress w-75 bg-body-secondary" style="height: 8px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ student.overall_progress }}%;"></div>
+                                    </div>
+                                    <span class="text-muted small fw-bold">{{ student.overall_progress }}%</span>
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="prog{{ student.user.id }}" class="accordion-collapse collapse" data-bs-parent="#progressAccordion">
+                        <div class="accordion-body bg-body border-top p-4">
+                            {% for module in student.modules %}
+                            <div class="mb-4 w-75">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="fw-bold text-secondary small">{{ module.name }}</span>
+                                    <span class="text-muted small fw-bold">{{ module.progress }}%</span>
+                                </div>
+                                <div class="progress bg-body-secondary" style="height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ module.progress }}%;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.attendance-box[data-bs-toggle="dropdown"]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Неперевірені ДЗ{% endblock %}
+{% block header_title %}Неперевірені домашні завдання{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-body border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold m-0">Роботи, що очікують перевірки</h5>
+        <select id="groupFilter" class="form-select w-auto" onchange="filterTable()">
+            <option value="all">Всі групи</option>
+            {% for g in groups %}
+            <option value="{{ g.id }}">{{ g.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Студент</th>
+                        <th>Група</th>
+                        <th>Завдання</th>
+                        <th>Дії (Оцінка)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hw in homeworks %}
+                    <tr class="hw-row" data-group="{{ hw.group_id }}" id="row-{{ hw.hw_id }}">
+                        <td class="fw-bold">{{ hw.student_name }}</td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-body">{{ hw.group_name }}</span></td>
+                        <td class="text-muted">{{ hw.task_name }}</td>
+                        <td>
+                            <div class="btn-group shadow-sm">
+                                <button class="btn btn-sm btn-outline-success" onclick="setStatus('{{ hw.hw_id }}', 'success')" title="Зараховано"><i class="bi bi-check-lg fs-5"></i></button>
+                                <button class="btn btn-sm btn-warning text-white" onclick="setStatus('{{ hw.hw_id }}', 'warning')" title="Залишити на перевірці"><i class="bi bi-dash-lg fs-5"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="setStatus('{{ hw.hw_id }}', 'danger')" title="Не зараховано"><i class="bi bi-x-lg fs-5"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-success fw-bold">
+                            <i class="bi bi-emoji-smile fs-2 d-block mb-2"></i> Усі роботи перевірено!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        const filter = document.getElementById("groupFilter").value;
+        const rows = document.querySelectorAll(".hw-row");
+        rows.forEach(row => {
+            if (filter === "all" || row.getAttribute("data-group") === filter) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+
+    function setStatus(hw_id, color) {
+        fetch('/api/homework/status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({'hw_id': hw_id, 'color': color})
+        }).then(res => {
+            if(res.ok) {
+                if (color !== 'warning') {
+                    const row = document.getElementById('row-' + hw_id);
+                    row.style.transition = "opacity 0.3s";
+                    row.style.opacity = "0";
+                    setTimeout(() => row.remove(), 300);
+                    
+                    const countEl = document.getElementById("count-check");
+                    const badge = document.getElementById("bot-badge");
+                    if (countEl) countEl.innerText = Math.max(0, parseInt(countEl.innerText) - 1);
+                    if (badge) {
+                        let newTotal = Math.max(0, parseInt(badge.innerText) - 1);
+                        badge.innerText = newTotal;
+                        if (newTotal === 0) badge.style.display = "none";
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+.venv/
+venv/
+ENV/
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+db1.sqlite
+DB1
+
+.idea/
+.vscode/

@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Управління групами{% endblock %}
+{% block header_title %}Адмін-панель: Групи{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <a href="/admin/users" class="btn btn-outline-primary">Перейти до Користувачів</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-body border-bottom-0 pt-4 pb-0">
+                <h5 class="fw-bold">Створити групу</h5>
+            </div>
+            <div class="card-body">
+                <form action="/admin/groups/add" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Назва групи</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Назва курсу</label>
+                        <input type="text" name="course_name" class="form-control" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Тип</label>
+                            <select name="type" class="form-select" required>
+                                <option value="Інтенсив">Інтенсив</option>
+                                <option value="Майстер клас">Майстер клас</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Статус</label>
+                            <select name="status" class="form-select" required>
+                                <option value="Активна">Активна</option>
+                                <option value="Набір">Набір</option>
+                                <option value="Офлайн">Офлайн</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Формат</label>
+                            <select name="format" class="form-select" required>
+                                <option value="Офлайн">Офлайн</option>
+                                <option value="Онлайн">Онлайн</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Мова</label>
+                            <select name="language" class="form-select" required>
+                                <option value="Українська">Українська</option>
+                                <option value="Англійська">Англійська</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата та час початку</label>
+                        <input type="datetime-local" name="started_at" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Викладач</label>
+                        <select name="teacher_id" class="form-select">
+                            <option value="">-- Не призначено --</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.first_name }} {{ teacher.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Тьютор</label>
+                        <select name="tutor_id" class="form-select">
+                            <option value="">-- Не призначено --</option>
+                            {% for tutor in tutors %}
+                            <option value="{{ tutor.id }}">{{ tutor.first_name }} {{ tutor.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Менеджер</label>
+                        <select name="manager_id" class="form-select">
+                            <option value="">-- Не призначено --</option>
+                            {% for manager in managers %}
+                            <option value="{{ manager.id }}">{{ manager.first_name }} {{ manager.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Створити групу</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-body border-bottom-0 pt-4 pb-0">
+                <h5 class="fw-bold">Додати учнів у групу</h5>
+            </div>
+            <div class="card-body">
+                <form action="/admin/groups/add-student" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Група</label>
+                        <select name="group_id" id="groupSelect" class="form-select" required>
+                            <option value="" disabled selected>-- Оберіть групу --</option>
+                            {% for group in groups %}
+                            <option value="{{ group.id }}">{{ group.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Учні (Ctrl + клік для вибору кількох)</label>
+                        <input type="text" id="studentSearch" class="form-control mb-2" placeholder="🔍 Пошук за іменем чи прізвищем...">
+
+                        <select name="student_ids" id="studentSelect" class="form-select" multiple size="7" required>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.first_name }} {{ student.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Статус учня</label>
+                        <select name="student_status" class="form-select" required>
+                            <option value="Активний">Активний</option>
+                            <option value="Відрахований">Відрахований</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-bold">Призначити учнів</button>
+                </form>
+            </div>
+        </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const groupMap = {{ group_students_map_json | safe }};
+
+        const groupSelect = document.getElementById('groupSelect');
+        const studentSearch = document.getElementById('studentSearch');
+        const studentSelect = document.getElementById('studentSelect');
+
+        const originalOptions = Array.from(studentSelect.options);
+
+        function filterStudents() {
+            const groupId = groupSelect.value;
+            const searchText = studentSearch.value.toLowerCase().trim();
+
+            const excludedIds = groupMap[groupId] || [];
+
+            studentSelect.innerHTML = '';
+
+            originalOptions.forEach(opt => {
+                const studentId = parseInt(opt.value);
+                const studentName = opt.text.toLowerCase();
+
+                const isExcluded = excludedIds.includes(studentId);
+                const matchesSearch = studentName.includes(searchText);
+
+                if (!isExcluded && matchesSearch) {
+                    studentSelect.appendChild(opt.cloneNode(true));
+                }
+            });
+
+            if (studentSelect.options.length === 0) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.text = "Всі знайдені учні вже додані в цю групу";
+                emptyOpt.disabled = true;
+                studentSelect.appendChild(emptyOpt);
+            }
+        }
+
+        groupSelect.addEventListener('change', filterStudents);
+        studentSearch.addEventListener('input', filterStudents);
+
+        filterStudents();
+    });
+</script>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-body border-bottom-0 pt-4 pb-0">
+                <h5 class="fw-bold">Список груп</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Назва</th>
+                                <th>Курс</th>
+                                <th>Викладач</th>
+                                <th>Формат</th>
+                                <th>Статус</th>
+                                <th>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for group in groups %}
+                            <tr>
+                                <td>{{ group.id }}</td>
+                                <td>{{ group.name }}</td>
+                                <td>{{ group.course_name }}</td>
+                                <td>{% if group.teacher %}{{ group.teacher.first_name }} {{ group.teacher.last_name }}{% else %}Не призначено{% endif %}</td>
+                                <td>{{ group.format }}</td>
+                                <td><span class="badge bg-primary">{{ group.status }}</span></td>
+                                <td>
+                                    <a href="/admin/groups/edit/{{ group.id }}" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">Груп поки немає</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

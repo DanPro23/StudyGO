@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Управління користувачами{% endblock %}
+{% block header_title %}Адмін-панель: Користувачі{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <a href="/admin/groups" class="btn btn-outline-primary">Перейти до Груп</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-body border-bottom-0 pt-4 pb-0">
+                <h5 class="fw-bold">Додати користувача</h5>
+            </div>
+            <div class="card-body">
+                <form action="/admin/users/add" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Логін</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ім'я</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Прізвище</label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль</label>
+                        <select name="role" class="form-select" required>
+                            <option value="Викладач">Викладач</option>
+                            <option value="Студент">Студент</option>
+                            <option value="Тьютор">Тьютор</option>
+                            <option value="Менеджер">Менеджер</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Номер телефону</label>
+                        <input type="text" name="phone_number" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Додати</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-body border-bottom-0 pt-4 pb-0">
+                <h5 class="fw-bold">Список користувачів</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Логін</th>
+                                <th>Ім'я та Прізвище</th>
+                                <th>Роль</th>
+                                <th>Телефон</th>
+                                <th>Email</th>
+                                <th>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.first_name }} {{ user.last_name }}</td>
+                                <td><span class="badge bg-secondary">{{ user.role }}</span></td>
+                                <td>{{ user.phone_number }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    <a href="/admin/users/edit/{{ user.id }}" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">Користувачів поки немає</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

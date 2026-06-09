@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Майбутні ВУ та Релізи{% endblock %}
+{% block header_title %}Найближчі Відкриті Уроки та Релізи{% endblock %}
+
+{% block content %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for lesson in lessons %}
+    <div class="col">
+        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid var(--bs-primary) !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary">{{ lesson.group_name }}</span>
+                    <i class="bi bi-calendar-star fs-4 text-warning"></i>
+                </div>
+                <h5 class="card-title fw-bold">{{ lesson.title }}</h5>
+                <p class="card-text text-muted mb-4">
+                    <i class="bi bi-clock me-2"></i> {{ lesson.date }}
+                </p>
+                <a href="/group/{{ lesson.group_id }}" class="btn btn-outline-primary w-100">Перейти до групи</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-secondary text-center py-5 border-0 shadow-sm" role="alert">
+            <p class="mb-0 text-muted fs-5"><i class="bi bi-cup-hot d-block fs-1 mb-2"></i>Найближчим часом відкритих уроків не планується.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

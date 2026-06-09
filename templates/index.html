@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}StudyGO!{% endblock %}
+
+{% block content %}
+<h4 class="mb-4 fw-bold">Мої групи</h4>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    {% for group in groups %}
+    <div class="col">
+        <div class="card group-card h-100">
+            <div class="card-body">
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <span class="badge badge-custom bg-type">{{ group.type }}</span>
+                    <span class="badge badge-custom bg-active">{{ group.status }}</span>
+                    <span class="badge badge-custom bg-format">{{ group.format }}</span>
+                    <span class="badge badge-custom bg-lang">{{ group.language }}</span>
+                </div>
+                <p class="text-muted mb-1 text-sm">Програмування</p>
+                <h5 class="card-title fw-bold">{{ group.name }}</h5>
+                <h6 class="card-subtitle mb-4 text-secondary">{{ group.course_name }}</h6>
+
+                <div class="row g-2 text-sm mt-3">
+                    <div class="col-12">
+                        <div class="p-2 rounded card-teacher">
+                            <span class="text-muted small">Викладач:</span>
+                            <strong class="d-block mb-1">{% if group.teacher %}{{ group.teacher.first_name }} {{ group.teacher.last_name }}{% else %}Не призначено{% endif %}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded h-100 card-tutor">
+                            <span class="text-muted small">Тьютор:</span>
+                            <strong class="d-block mb-1">{% if group.tutor %}{{ group.tutor.first_name }} {{ group.tutor.last_name }}{% else %}Не призначено{% endif %}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded h-100 card-manager">
+                            <span class="text-muted small">Менеджер:</span>
+                            <strong class="d-block mb-1">{% if group.manager %}{{ group.manager.first_name }} {{ group.manager.last_name }}{% else %}Не призначено{% endif %}</strong>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div class="p-2 bg-body-secondary rounded">
+                            <strong>Старт:</strong>
+                            <span class="text-muted">
+                                {{ group.started_at.strftime('%d.%m.%Y %H:%M') if group.started_at else 'Не вказано' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 pt-0 pb-3 px-3">
+                <a href="/group/{{ group.id }}" class="btn btn-outline-primary w-100 border text-sm fw-medium">Відкрити групу</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-secondary border text-center py-5" role="alert">
+            <p class="mb-0 text-muted">Груп поки немає.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

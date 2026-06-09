@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Редагування користувача{% endblock %}
+{% block header_title %}Редагування користувача{% endblock %}
+
+{% block content %}
+<div class="container bg-body p-4 rounded shadow-sm" style="max-width: 500px;">
+    <form action="/admin/users/edit/{{ user.id }}" method="post">
+        <label class="form-label">Логін</label>
+        <input type="text" name="username" class="form-control mb-3" value="{{ user.username }}" required>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Ім'я</label>
+                <input type="text" name="first_name" class="form-control mb-3" value="{{ user.first_name }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Прізвище</label>
+                <input type="text" name="last_name" class="form-control mb-3" value="{{ user.last_name }}" required>
+            </div>
+        </div>
+
+        <label class="form-label">Роль</label>
+        <select name="role" class="form-select mb-3" required>
+            <option value="Викладач" {% if user.role == 'Викладач' %}selected{% endif %}>Викладач</option>
+            <option value="Студент" {% if user.role == 'Студент' %}selected{% endif %}>Студент</option>
+            <option value="Тьютор" {% if user.role == 'Тьютор' %}selected{% endif %}>Тьютор</option>
+            <option value="Менеджер" {% if user.role == 'Менеджер' %}selected{% endif %}>Менеджер</option>
+        </select>
+
+        <label class="form-label">Телефон</label>
+        <input type="text" name="phone_number" class="form-control mb-3" value="{{ user.phone_number }}" required>
+
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control mb-4" value="{{ user.email }}" required>
+
+        <button type="submit" class="btn btn-primary w-100 mb-2">Зберегти зміни</button>
+        <a href="/admin/users" class="btn btn-outline-secondary w-100">Скасувати</a>
+    </form>
+</div>
+{% endblock %}

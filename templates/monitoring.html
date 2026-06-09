@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Моніторинг учнів{% endblock %}
+{% block header_title %}Учні в зоні ризику{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-danger text-white fw-bold">
+                Успішність нижче 40%
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for s in low_progress %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ s.student }}</strong><br>
+                        <small class="text-muted">{{ s.group }}</small>
+                    </div>
+                    <span class="badge bg-danger rounded-pill">{{ s.progress }}%</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted text-center py-3">Немає учнів у цій категорії</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-warning text-dark fw-bold">
+                Пропуски
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for s in high_absences %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ s.student }}</strong><br>
+                        <small class="text-muted">{{ s.group }}</small>
+                    </div>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ s.absences }} пропуски(-ів)</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted text-center py-3">Немає учнів у цій категорії</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
